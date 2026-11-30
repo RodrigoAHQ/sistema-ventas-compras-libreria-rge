@@ -170,8 +170,6 @@ publicar.ps1                Generación de artefactos para IIS
 
 Consulta la [guía de contribución](CONTRIBUTING.md) y el [informe de preparación](docs/preparacion-github.md).
 
-## Créditos y licencia
-
-Autores: Luis Pablo Calderon Vidarte, Rodrigo Alonso Huaman Quijano, Jhonatan Jesus Reque Vela y Vicente Junior Romero Moncada.
+## Licencia
 
 El proyecto se mantiene sin licencia por ahora.
