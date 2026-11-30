@@ -1,6 +1,6 @@
 # Sistema Web de Gestión de Ventas y Compras para la Librería RGE
 
-Aplicación para registrar ventas y compras, controlar el inventario y emitir boletas y facturas internas. Proyecto del curso de Diseño y Arquitectura de Software de la Universidad Privada del Norte (UPN).
+Aplicación para registrar ventas y compras, controlar el inventario y emitir boletas y facturas internas. Proyecto del curso de Soluciones Web y Aplicaciones Distribuidas de la Universidad Privada del Norte (UPN).
 
 ## Funcionalidades
 
