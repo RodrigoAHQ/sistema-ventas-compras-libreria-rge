@@ -1,0 +1,4 @@
+* text=auto
+*.sql text
+*.cs text
+*.ts text
