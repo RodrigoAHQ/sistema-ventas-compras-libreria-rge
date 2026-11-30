@@ -1,0 +1,83 @@
+<div class="pagina">
+  <div class="barra-acciones no-imprimir">
+    <a mat-icon-button routerLink="/compras" aria-label="Volver al historial"><mat-icon>arrow_back</mat-icon></a>
+    <h1 class="titulo-pagina">Detalle de compra</h1>
+    <span class="espacio"></span>
+    @if (compra(); as c) {
+      @if (esAdmin && c.estado === 'Emitido') {
+        <button mat-stroked-button class="boton-anular" (click)="anular()"><mat-icon>block</mat-icon> Anular</button>
+      }
+      <button mat-stroked-button (click)="imprimir()"><mat-icon>print</mat-icon> Imprimir</button>
+      <a mat-flat-button routerLink="/compras/nueva"><mat-icon>add_shopping_cart</mat-icon> Nueva compra</a>
+    }
+  </div>
+
+  @if (compra(); as c) {
+    @if (c.estado === 'Anulado') {
+      <p class="aviso-anulado no-imprimir">
+        Anulada por {{ c.usuarioAnulacion }} el {{ c.fechaAnulacion | date: 'dd/MM/yyyy HH:mm' }}. Motivo: {{ c.motivoAnulacion }}
+      </p>
+    }
+
+    <article class="comprobante" [class.anulado]="c.estado === 'Anulado'">
+      <header class="cabecera">
+        <div class="empresa">
+          <h2>Registro de compra</h2>
+          <div>Comprobante interno de ingreso de mercadería</div>
+        </div>
+        <div class="recuadro">
+          <div class="tipo">COMPRA — {{ nombreComprobante[c.tipoComprobante].toUpperCase() }}</div>
+          <div class="codigo">{{ c.codigo }}</div>
+        </div>
+      </header>
+
+      <section class="datos">
+        <div><span>Fecha:</span> {{ c.fecha | date: 'dd/MM/yyyy HH:mm' }}</div>
+        <div><span>N.° doc. proveedor:</span> {{ c.nroDocumentoProveedor || '—' }}</div>
+        @if (c.proveedor; as p) {
+          <div><span>Proveedor:</span> {{ p.razonSocial }}</div>
+          <div><span>RUC:</span> {{ p.ruc }}</div>
+        } @else {
+          <div><span>Proveedor:</span> Sin proveedor</div>
+        }
+        <div><span>Forma de pago:</span> {{ c.formaPago || '—' }}</div>
+        <div><span>Registrado por:</span> {{ c.usuarioCreacion }}</div>
+      </section>
+
+      <table class="lineas">
+        <thead>
+          <tr>
+            <th class="numero">Cant.</th>
+            <th>Unid.</th>
+            <th>Descripción</th>
+            <th class="numero">P. compra</th>
+            <th class="numero">Importe</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (d of c.detalles; track d.idProducto) {
+            <tr>
+              <td class="numero">{{ d.cantidad }}</td>
+              <td>{{ d.unidad }}</td>
+              <td>{{ d.producto }} <span class="secundario">({{ d.codigoProducto }})</span></td>
+              <td class="numero">{{ d.precioUnitario | currency: 'PEN' : 'S/' }}</td>
+              <td class="numero">{{ d.subTotal | currency: 'PEN' : 'S/' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+
+      <dl class="totales">
+        <dt>Op. gravada</dt><dd>{{ c.subtotal | currency: 'PEN' : 'S/' }}</dd>
+        <dt>IGV ({{ c.porcentajeIgv }} %)</dt><dd>{{ c.igv | currency: 'PEN' : 'S/' }}</dd>
+        <dt class="total">Total</dt><dd class="total">{{ c.total | currency: 'PEN' : 'S/' }}</dd>
+      </dl>
+
+      @if (c.estado === 'Anulado') {
+        <div class="sello">ANULADO</div>
+      }
+    </article>
+  } @else {
+    <mat-progress-bar mode="indeterminate" />
+  }
+</div>

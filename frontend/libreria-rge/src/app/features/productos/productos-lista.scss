@@ -1,0 +1,34 @@
+.encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 8px;
+
+  .titulo-pagina {
+    margin: 0;
+  }
+}
+
+.codigo {
+  font-family: 'Roboto Mono', monospace;
+  white-space: nowrap;
+}
+
+.etiqueta {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  font: var(--mat-sys-label-small);
+  background: var(--mat-sys-tertiary-container);
+  color: var(--mat-sys-on-tertiary-container);
+}
+
+.stock-bajo {
+  color: var(--mat-sys-error);
+  font-weight: 500;
+}
+
+.fila-inactiva td {
+  color: var(--mat-sys-on-surface-variant);
+}

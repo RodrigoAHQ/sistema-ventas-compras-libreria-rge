@@ -1,0 +1,48 @@
+<main class="fondo">
+  <mat-card class="tarjeta" appearance="outlined">
+    @if (cargando()) {
+      <mat-progress-bar mode="indeterminate" />
+    }
+    <mat-card-header>
+      <mat-icon mat-card-avatar class="logo">menu_book</mat-icon>
+      <mat-card-title>Librería Bazar RGE</mat-card-title>
+      <mat-card-subtitle>Sistema de ventas y compras</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      @if (motivo() === 'expirada') {
+        <p class="aviso">Su sesión expiró. Inicie sesión nuevamente.</p>
+      }
+      @if (error(); as e) {
+        <p class="error-form" role="alert">{{ e }}</p>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="ingresar()" class="campos">
+        <mat-form-field>
+          <mat-label>Usuario</mat-label>
+          <input matInput formControlName="usuario" autocomplete="username" />
+          <mat-icon matPrefix>person</mat-icon>
+          <mat-error>Ingrese su usuario.</mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Contraseña</mat-label>
+          <input matInput [type]="verClave() ? 'text' : 'password'" formControlName="clave" autocomplete="current-password" />
+          <mat-icon matPrefix>lock</mat-icon>
+          <button
+            mat-icon-button
+            matSuffix
+            type="button"
+            (click)="verClave.set(!verClave())"
+            [attr.aria-label]="verClave() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+          >
+            <mat-icon>{{ verClave() ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+          <mat-error>Ingrese su contraseña.</mat-error>
+        </mat-form-field>
+
+        <button mat-flat-button type="submit" class="boton" [disabled]="cargando()">Ingresar</button>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</main>

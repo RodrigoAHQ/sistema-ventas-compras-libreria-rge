@@ -1,0 +1,72 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.barra {
+  position: relative;
+  z-index: 2;
+  height: 56px;
+  background: var(--mat-sys-primary);
+  color: var(--mat-sys-on-primary);
+  --mat-icon-button-icon-color: var(--mat-sys-on-primary);
+  gap: 8px;
+
+  .marca {
+    font: var(--mat-sys-title-medium);
+  }
+
+  .espacio {
+    flex: 1;
+  }
+
+  .boton-usuario {
+    color: var(--mat-sys-on-primary);
+
+    .nombre {
+      margin: 0 8px 0 4px;
+    }
+
+    .rol {
+      font: var(--mat-sys-label-small);
+      padding: 2px 8px;
+      border-radius: 10px;
+      background: rgb(255 255 255 / 0.18);
+    }
+  }
+}
+
+.contenedor {
+  flex: 1;
+}
+
+.lateral {
+  width: 240px;
+  border-right: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 0;
+
+  .grupo {
+    padding: 16px 16px 4px;
+    font: var(--mat-sys-label-small);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  a.activo {
+    background: var(--mat-sys-secondary-container);
+    --mat-list-list-item-label-text-color: var(--mat-sys-on-secondary-container);
+    --mat-list-list-item-leading-icon-color: var(--mat-sys-on-secondary-container);
+  }
+}
+
+.contenido {
+  background: var(--mat-sys-surface-container-low);
+}
+
+@media (max-width: 600px) {
+  .barra .boton-usuario .nombre {
+    display: none;
+  }
+}

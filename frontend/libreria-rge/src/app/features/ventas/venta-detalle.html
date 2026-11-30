@@ -1,0 +1,98 @@
+<div class="pagina">
+  <div class="barra-acciones no-imprimir">
+    <a mat-icon-button routerLink="/ventas" aria-label="Volver al historial"><mat-icon>arrow_back</mat-icon></a>
+    <h1 class="titulo-pagina">Detalle de venta</h1>
+    <span class="espacio"></span>
+    @if (venta(); as v) {
+      @if (esAdmin && v.estado === 'Emitido') {
+        <button mat-stroked-button class="boton-anular" (click)="anular()"><mat-icon>block</mat-icon> Anular</button>
+      }
+      <button mat-stroked-button (click)="imprimir()"><mat-icon>print</mat-icon> Imprimir / PDF</button>
+      <a mat-flat-button routerLink="/ventas/nueva"><mat-icon>point_of_sale</mat-icon> Nueva venta</a>
+    }
+  </div>
+
+  @if (venta(); as v) {
+    @if (v.estado === 'Anulado') {
+      <p class="aviso-anulado no-imprimir">
+        Anulada por {{ v.usuarioAnulacion }} el {{ v.fechaAnulacion | date: 'dd/MM/yyyy HH:mm' }}. Motivo: {{ v.motivoAnulacion }}
+      </p>
+    }
+
+    <!-- Comprobante (lo que se imprime) -->
+    <article class="comprobante" [class.anulado]="v.estado === 'Anulado'">
+      <header class="cabecera">
+        <div class="empresa">
+          <h2>{{ empresa()?.empresaNombre }}</h2>
+          <div>RUC: {{ empresa()?.empresaRuc }}</div>
+          <div>{{ empresa()?.empresaDireccion }}</div>
+          @if (empresa()?.empresaTelefono) {
+            <div>Telf.: {{ empresa()?.empresaTelefono }}</div>
+          }
+        </div>
+        <div class="recuadro">
+          <div>RUC {{ empresa()?.empresaRuc }}</div>
+          <div class="tipo">{{ v.tipoComprobante === 'F' ? 'FACTURA' : 'BOLETA DE VENTA' }}</div>
+          <div class="codigo">{{ v.codigo }}</div>
+        </div>
+      </header>
+
+      <section class="datos">
+        <div><span>Fecha de emisión:</span> {{ v.fecha | date: 'dd/MM/yyyy HH:mm' }}</div>
+        @if (v.cliente; as c) {
+          <div><span>{{ c.tipoDocumento === 'RUC' ? 'Razón social' : 'Cliente' }}:</span> {{ c.nombre }}</div>
+          <div><span>{{ c.tipoDocumento }}:</span> {{ c.numeroDocumento }}</div>
+          @if (c.direccion) {
+            <div><span>Dirección:</span> {{ c.direccion }}</div>
+          }
+        } @else {
+          <div><span>Cliente:</span> Consumidor final</div>
+        }
+        <div><span>Forma de pago:</span> {{ v.formaPago }}</div>
+        <div><span>Atendido por:</span> {{ v.usuarioCreacion }}</div>
+      </section>
+
+      <table class="lineas">
+        <thead>
+          <tr>
+            <th class="numero">Cant.</th>
+            <th>Unid.</th>
+            <th>Descripción</th>
+            <th class="numero">P. unit.</th>
+            <th class="numero">Importe</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (d of v.detalles; track d.idProducto) {
+            <tr>
+              <td class="numero">{{ d.cantidad }}</td>
+              <td>{{ d.unidad }}</td>
+              <td>{{ d.producto }} <span class="secundario">({{ d.codigoProducto }})</span></td>
+              <td class="numero">{{ d.precioUnitario | currency: 'PEN' : 'S/' }}</td>
+              <td class="numero">{{ d.subTotal | currency: 'PEN' : 'S/' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+
+      <dl class="totales">
+        @if (v.tipoComprobante === 'F') {
+          <dt>Op. gravada</dt><dd>{{ v.subtotal | currency: 'PEN' : 'S/' }}</dd>
+          <dt>IGV ({{ v.porcentajeIgv }} %)</dt><dd>{{ v.igv | currency: 'PEN' : 'S/' }}</dd>
+        }
+        <dt class="total">Importe total</dt><dd class="total">{{ v.total | currency: 'PEN' : 'S/' }}</dd>
+      </dl>
+      @if (v.tipoComprobante === 'B') {
+        <p class="nota">Precios con IGV incluido.</p>
+      }
+
+      @if (v.estado === 'Anulado') {
+        <div class="sello">ANULADO</div>
+      }
+
+      <footer class="pie">Comprobante interno del sistema. No es un comprobante electrónico validado por SUNAT.</footer>
+    </article>
+  } @else {
+    <mat-progress-bar mode="indeterminate" />
+  }
+</div>

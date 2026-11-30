@@ -1,0 +1,88 @@
+<div class="barra-filtros">
+  <mat-form-field class="campo-buscar">
+    <mat-label>Buscar</mat-label>
+    <input matInput [formControl]="buscar" />
+    <mat-icon matSuffix>search</mat-icon>
+  </mat-form-field>
+
+  @if (def().filtroCategoria) {
+    <mat-form-field>
+      <mat-label>Categoría</mat-label>
+      <mat-select [formControl]="categoria">
+        <mat-option [value]="null">Todas</mat-option>
+        @for (c of categorias(); track c.idCategoria) {
+          <mat-option [value]="c.idCategoria">{{ c.nombre }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  }
+
+  <mat-form-field>
+    <mat-label>Estado</mat-label>
+    <mat-select [formControl]="estado">
+      <mat-option [value]="null">Todos</mat-option>
+      <mat-option [value]="true">Activos</mat-option>
+      <mat-option [value]="false">Inactivos</mat-option>
+    </mat-select>
+  </mat-form-field>
+
+  <span class="espacio"></span>
+  <button mat-flat-button (click)="abrir()">
+    <mat-icon>add</mat-icon>
+    Nueva {{ def().singular }}
+  </button>
+</div>
+
+<div class="tabla-contenedor">
+  @if (cargando()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+  <table mat-table [dataSource]="items()">
+    @for (col of def().columnas; track col.clave) {
+      <ng-container [matColumnDef]="col.clave">
+        <th mat-header-cell *matHeaderCellDef>{{ col.etiqueta }}</th>
+        <td mat-cell *matCellDef="let fila">{{ fila[col.clave] }}</td>
+      </ng-container>
+    }
+
+    <ng-container matColumnDef="estado">
+      <th mat-header-cell *matHeaderCellDef class="col-estado">Estado</th>
+      <td mat-cell *matCellDef="let fila">
+        <span class="estado" [class.inactivo]="!fila.activo">{{ fila.activo ? 'Activo' : 'Inactivo' }}</span>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="acciones">
+      <th mat-header-cell *matHeaderCellDef class="col-acciones">Acciones</th>
+      <td mat-cell *matCellDef="let fila" class="acciones">
+        <button mat-icon-button matTooltip="Editar" (click)="abrir(fila)">
+          <mat-icon>edit</mat-icon>
+        </button>
+        <button
+          mat-icon-button
+          [matTooltip]="fila.activo ? 'Desactivar' : 'Activar'"
+          (click)="cambiarEstado(fila)"
+        >
+          <mat-icon>{{ fila.activo ? 'toggle_on' : 'toggle_off' }}</mat-icon>
+        </button>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="columnas()"></tr>
+    <tr mat-row *matRowDef="let fila; columns: columnas()"></tr>
+    <tr class="mat-mdc-row" *matNoDataRow>
+      <td class="sin-datos" [attr.colspan]="columnas().length">
+        {{ cargando() ? 'Cargando…' : 'No hay registros con esos filtros.' }}
+      </td>
+    </tr>
+  </table>
+
+  <mat-paginator
+    [length]="total()"
+    [pageIndex]="pagina() - 1"
+    [pageSize]="tamanio()"
+    [pageSizeOptions]="[10, 25, 50]"
+    (page)="cambiarPagina($event)"
+    showFirstLastButtons
+  />
+</div>

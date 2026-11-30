@@ -1,0 +1,168 @@
+<div class="pagina">
+  <div class="encabezado">
+    <h1 class="titulo-pagina">Productos</h1>
+    @if (esAdmin) {
+      <a mat-flat-button routerLink="nuevo">
+        <mat-icon>add</mat-icon>
+        Nuevo producto
+      </a>
+    }
+  </div>
+
+  <form class="barra-filtros" [formGroup]="filtros">
+    <mat-form-field class="campo-buscar">
+      <mat-label>Buscar por nombre, código o código de barras</mat-label>
+      <input matInput formControlName="buscar" />
+      <mat-icon matSuffix>search</mat-icon>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Marca</mat-label>
+      <mat-select formControlName="idMarca">
+        <mat-option [value]="null">Todas</mat-option>
+        @for (m of marcas(); track m.idMarca) {
+          <mat-option [value]="m.idMarca">{{ m.nombre }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Categoría</mat-label>
+      <mat-select formControlName="idCategoria">
+        <mat-option [value]="null">Todas</mat-option>
+        @for (c of categorias(); track c.idCategoria) {
+          <mat-option [value]="c.idCategoria">{{ c.nombre }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Subcategoría</mat-label>
+      <mat-select formControlName="idSubcategoria" placeholder="Elija una categoría">
+        <mat-option [value]="null">Todas</mat-option>
+        @for (s of subcategorias(); track s.idSubcategoria) {
+          <mat-option [value]="s.idSubcategoria">{{ s.nombre }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field class="campo-corto">
+      <mat-label>Tipo</mat-label>
+      <mat-select formControlName="tipoProducto">
+        <mat-option value="">Todos</mat-option>
+        <mat-option value="FISICO">Físico</mat-option>
+        <mat-option value="SERVICIO">Servicio</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    @if (esAdmin) {
+      <mat-form-field class="campo-corto">
+        <mat-label>Estado</mat-label>
+        <mat-select formControlName="activo">
+          <mat-option [value]="null">Todos</mat-option>
+          <mat-option [value]="true">Activos</mat-option>
+          <mat-option [value]="false">Inactivos</mat-option>
+        </mat-select>
+      </mat-form-field>
+    }
+
+    <mat-checkbox formControlName="stockBajo">Solo stock bajo</mat-checkbox>
+    <button mat-button type="button" (click)="limpiar()">Limpiar filtros</button>
+  </form>
+
+  <div class="tabla-contenedor">
+    @if (cargando()) {
+      <mat-progress-bar mode="indeterminate" />
+    }
+    <table mat-table [dataSource]="items()">
+      <ng-container matColumnDef="codigo">
+        <th mat-header-cell *matHeaderCellDef>Código</th>
+        <td mat-cell *matCellDef="let p" class="codigo">{{ p.codigo }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="nombre">
+        <th mat-header-cell *matHeaderCellDef>Nombre</th>
+        <td mat-cell *matCellDef="let p">
+          {{ p.nombre }}
+          @if (p.tipoProducto === 'SERVICIO') {
+            <span class="etiqueta">Servicio</span>
+          }
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="marca">
+        <th mat-header-cell *matHeaderCellDef>Marca</th>
+        <td mat-cell *matCellDef="let p">{{ p.marca }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="categoria">
+        <th mat-header-cell *matHeaderCellDef>Categoría</th>
+        <td mat-cell *matCellDef="let p">
+          {{ p.categoria }}
+          @if (p.subcategoria) {
+            <span class="secundario">/ {{ p.subcategoria }}</span>
+          }
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="unidad">
+        <th mat-header-cell *matHeaderCellDef>Unidad</th>
+        <td mat-cell *matCellDef="let p">{{ p.unidad }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="precioVenta">
+        <th mat-header-cell *matHeaderCellDef class="numero">Precio venta</th>
+        <td mat-cell *matCellDef="let p" class="numero">{{ p.precioVenta | currency: 'PEN' : 'S/' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="stock">
+        <th mat-header-cell *matHeaderCellDef class="numero">Stock</th>
+        <td mat-cell *matCellDef="let p" class="numero">
+          @if (p.tipoProducto === 'SERVICIO') {
+            <span class="secundario">—</span>
+          } @else {
+            <span [class.stock-bajo]="p.stockBajo" [matTooltip]="p.stockBajo ? 'Stock mínimo: ' + p.stockMinimo : ''">
+              {{ p.stock }}
+            </span>
+          }
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="estado">
+        <th mat-header-cell *matHeaderCellDef>Estado</th>
+        <td mat-cell *matCellDef="let p">
+          <span class="estado" [class.inactivo]="!p.activo">{{ p.activo ? 'Activo' : 'Inactivo' }}</span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="acciones">
+        <th mat-header-cell *matHeaderCellDef>Acciones</th>
+        <td mat-cell *matCellDef="let p" class="acciones">
+          <a mat-icon-button matTooltip="Editar" [routerLink]="[p.idProducto, 'editar']">
+            <mat-icon>edit</mat-icon>
+          </a>
+          <button mat-icon-button [matTooltip]="p.activo ? 'Desactivar' : 'Activar'" (click)="cambiarEstado(p)">
+            <mat-icon>{{ p.activo ? 'toggle_on' : 'toggle_off' }}</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columnas()"></tr>
+      <tr mat-row *matRowDef="let p; columns: columnas()" [class.fila-inactiva]="!p.activo"></tr>
+      <tr class="mat-mdc-row" *matNoDataRow>
+        <td class="sin-datos" [attr.colspan]="columnas().length">
+          {{ cargando() ? 'Cargando…' : 'No hay productos con esos filtros.' }}
+        </td>
+      </tr>
+    </table>
+
+    <mat-paginator
+      [length]="total()"
+      [pageIndex]="pagina() - 1"
+      [pageSize]="tamanio()"
+      [pageSizeOptions]="[10, 25, 50]"
+      (page)="cambiarPagina($event)"
+      showFirstLastButtons
+    />
+  </div>
+</div>

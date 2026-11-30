@@ -1,0 +1,201 @@
+<div class="pagina">
+  <div class="encabezado">
+    <a mat-icon-button routerLink="/productos" matTooltip="Volver al listado"><mat-icon>arrow_back</mat-icon></a>
+    <h1 class="titulo-pagina">{{ esEdicion() ? 'Editar producto' : 'Nuevo producto' }}</h1>
+  </div>
+
+  @if (cargando()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  <form [formGroup]="form" (ngSubmit)="guardar()" class="formulario">
+    <!-- Datos generales -->
+    <mat-card appearance="outlined">
+      <mat-card-header><mat-card-title>Datos generales</mat-card-title></mat-card-header>
+      <mat-card-content class="rejilla">
+        <mat-form-field>
+          <mat-label>Código (SKU)</mat-label>
+          <input matInput formControlName="codigo" maxlength="20" class="mayusculas" />
+          <mat-error>Obligatorio, hasta 20 caracteres.</mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Código de barras (opcional)</mat-label>
+          <input matInput formControlName="codigoBarras" maxlength="30" />
+        </mat-form-field>
+
+        <mat-form-field class="ancho-2">
+          <mat-label>Nombre</mat-label>
+          <input matInput formControlName="nombre" maxlength="100" />
+          <mat-error>Obligatorio, entre 3 y 100 caracteres.</mat-error>
+        </mat-form-field>
+
+        <mat-form-field class="ancho-total">
+          <mat-label>Descripción (opcional)</mat-label>
+          <textarea matInput formControlName="descripcion" rows="2" maxlength="250"></textarea>
+        </mat-form-field>
+
+        <div class="ancho-total tipo">
+          <span class="etiqueta-campo">Tipo de producto</span>
+          <mat-radio-group formControlName="tipoProducto">
+            <mat-radio-button value="FISICO">Físico</mat-radio-button>
+            <mat-radio-button value="SERVICIO">Servicio (no controla stock)</mat-radio-button>
+          </mat-radio-group>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Clasificación -->
+    <mat-card appearance="outlined">
+      <mat-card-header><mat-card-title>Clasificación</mat-card-title></mat-card-header>
+      <mat-card-content class="rejilla">
+        <mat-form-field>
+          <mat-label>Categoría</mat-label>
+          <mat-select formControlName="idCategoria">
+            @for (c of categorias(); track c.idCategoria) {
+              <mat-option [value]="c.idCategoria" [disabled]="!c.activo">
+                {{ c.nombre }}{{ c.activo ? '' : ' (inactiva)' }}
+              </mat-option>
+            }
+          </mat-select>
+          <mat-error>Seleccione la categoría.</mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Subcategoría (opcional)</mat-label>
+          <mat-select formControlName="idSubcategoria">
+            <mat-option [value]="null">— Ninguna —</mat-option>
+            @for (s of subcategorias(); track s.idSubcategoria) {
+              <mat-option [value]="s.idSubcategoria" [disabled]="!s.activo">{{ s.nombre }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Marca</mat-label>
+          <mat-select formControlName="idMarca">
+            @for (m of marcas(); track m.idMarca) {
+              <mat-option [value]="m.idMarca" [disabled]="!m.activo">
+                {{ m.nombre }}{{ m.activo ? '' : ' (inactiva)' }}
+              </mat-option>
+            }
+          </mat-select>
+          <mat-error>Seleccione la marca.</mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Unidad de medida</mat-label>
+          <mat-select formControlName="idUnidad">
+            @for (u of unidades(); track u.idUnidad) {
+              <mat-option [value]="u.idUnidad" [disabled]="!u.activo">{{ u.nombre }} ({{ u.abreviatura }})</mat-option>
+            }
+          </mat-select>
+          <mat-error>Seleccione la unidad.</mat-error>
+        </mat-form-field>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Precios y stock -->
+    <mat-card appearance="outlined">
+      <mat-card-header><mat-card-title>Precios e inventario</mat-card-title></mat-card-header>
+      <mat-card-content class="rejilla">
+        <mat-form-field>
+          <mat-label>Precio de compra (opcional)</mat-label>
+          <span matTextPrefix>S/&nbsp;</span>
+          <input matInput type="number" formControlName="precioCompra" min="0.01" step="0.01" />
+          <mat-error>Debe ser mayor a 0.</mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Precio de venta (incluye IGV)</mat-label>
+          <span matTextPrefix>S/&nbsp;</span>
+          <input matInput type="number" formControlName="precioVenta" min="0.01" step="0.01" />
+          <mat-error>Obligatorio y mayor a 0.</mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Stock</mat-label>
+          <input matInput type="number" formControlName="stock" min="0" step="1" />
+          <mat-error>No puede ser negativo.</mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Stock mínimo (alerta)</mat-label>
+          <input matInput type="number" formControlName="stockMinimo" min="0" step="1" />
+          <mat-error>No puede ser negativo.</mat-error>
+        </mat-form-field>
+
+        @if (form.hasError('compraMayor')) {
+          <p class="error-form ancho-total">El precio de compra no puede ser mayor al precio de venta.</p>
+        }
+
+        <mat-form-field>
+          <mat-label>Fecha de vencimiento (opcional)</mat-label>
+          <input matInput type="date" formControlName="fechaVencimiento" />
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Ubicación (opcional)</mat-label>
+          <input matInput formControlName="ubicacion" maxlength="50" placeholder="Ej. Estante A-2" />
+        </mat-form-field>
+
+        <mat-form-field class="ancho-2">
+          <mat-label>URL de imagen (opcional)</mat-label>
+          <input matInput formControlName="imagenUrl" maxlength="300" />
+        </mat-form-field>
+
+        <mat-checkbox formControlName="afectoIgv" class="ancho-total">Afecto a IGV</mat-checkbox>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Atributos -->
+    <mat-card appearance="outlined">
+      <mat-card-header>
+        <mat-card-title>Atributos específicos</mat-card-title>
+        <mat-card-subtitle>Datos propios del tipo de producto (libros, útiles, etc.)</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="sugeridos">
+          <span class="etiqueta-campo">Agregar:</span>
+          @for (s of sugeridos; track s) {
+            <button mat-stroked-button type="button" (click)="agregarAtributo(s)">{{ s }}</button>
+          }
+          <button mat-stroked-button type="button" (click)="agregarAtributo()">
+            <mat-icon>add</mat-icon>
+            Otro
+          </button>
+        </div>
+
+        <div formArrayName="atributos" class="atributos">
+          @for (a of atributos.controls; track a; let i = $index) {
+            <div [formGroupName]="i" class="fila-atributo">
+              <mat-form-field>
+                <mat-label>Atributo</mat-label>
+                <input matInput formControlName="clave" maxlength="40" />
+                <mat-error>Obligatorio.</mat-error>
+              </mat-form-field>
+              <mat-form-field class="valor">
+                <mat-label>Valor</mat-label>
+                <input matInput formControlName="valor" maxlength="150" />
+                <mat-error>Obligatorio.</mat-error>
+              </mat-form-field>
+              <button mat-icon-button type="button" matTooltip="Quitar" (click)="quitarAtributo(i)">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+          } @empty {
+            <p class="secundario">Sin atributos.</p>
+          }
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <div class="acciones-form">
+      <a mat-button routerLink="/productos">Cancelar</a>
+      <button mat-flat-button type="submit" [disabled]="guardando() || cargando()">
+        <mat-icon>save</mat-icon>
+        Guardar
+      </button>
+    </div>
+  </form>
+</div>

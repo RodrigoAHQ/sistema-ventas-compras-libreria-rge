@@ -1,0 +1,50 @@
+<mat-toolbar class="barra">
+  <button mat-icon-button (click)="nav.toggle()" aria-label="Mostrar u ocultar menú">
+    <mat-icon>menu</mat-icon>
+  </button>
+  <span class="marca">Librería Bazar RGE</span>
+  <span class="espacio"></span>
+  @if (usuario(); as u) {
+    <button mat-button [matMenuTriggerFor]="menuUsuario" class="boton-usuario">
+      <mat-icon>account_circle</mat-icon>
+      <span class="nombre">{{ u.nombreCompleto || u.nombreUsuario }}</span>
+      <span class="rol">{{ u.rol }}</span>
+    </button>
+  }
+  <mat-menu #menuUsuario="matMenu" xPosition="before">
+    <button mat-menu-item (click)="cambiarClave()">
+      <mat-icon>key</mat-icon>
+      <span>Cambiar contraseña</span>
+    </button>
+    <button mat-menu-item (click)="salir()">
+      <mat-icon>logout</mat-icon>
+      <span>Cerrar sesión</span>
+    </button>
+  </mat-menu>
+</mat-toolbar>
+
+<mat-sidenav-container class="contenedor">
+  <mat-sidenav #nav class="lateral" [mode]="movil() ? 'over' : 'side'" [opened]="!movil()">
+    <mat-nav-list>
+      @for (grupo of menu(); track grupo.titulo) {
+        <div class="grupo">{{ grupo.titulo }}</div>
+        @for (item of grupo.items; track item.ruta) {
+          <a
+            mat-list-item
+            [routerLink]="item.ruta"
+            routerLinkActive="activo"
+            [routerLinkActiveOptions]="{ exact: item.exacto ?? false }"
+            (click)="movil() && nav.close()"
+          >
+            <mat-icon matListItemIcon>{{ item.icono }}</mat-icon>
+            <span matListItemTitle>{{ item.etiqueta }}</span>
+          </a>
+        }
+      }
+    </mat-nav-list>
+  </mat-sidenav>
+
+  <mat-sidenav-content class="contenido">
+    <router-outlet />
+  </mat-sidenav-content>
+</mat-sidenav-container>
